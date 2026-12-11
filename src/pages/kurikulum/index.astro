@@ -1,0 +1,38 @@
+---
+import Base from '../../layouts/Base.astro';
+import PathList from '../../components/PathList.astro';
+import { semuaBuku, tersedia, JENJANG, type Jenjang } from '../../lib/buku';
+const semua = await semuaBuku();
+const grup = (Object.keys(JENJANG) as Jenjang[]).map((j) => ({ j, ...JENJANG[j], list: semua.filter((b) => b.data.jenjang === j) }));
+---
+<Base title="Kurikulum" description="Kurikulum Mantuba AB1, AB2, dan AB3: urutan buku per jenjang beserta status ringkasannya.">
+  <div class="wrap page-head">
+    <p class="eyebrow">Kurikulum Mantuba</p>
+    <h1>Tiga jenjang, satu peta jalan</h1>
+    <p class="lead">Baca berurutan dari AB1. Buku bertanda <strong>Tersedia</strong> sudah bisa dibaca ringkasannya; yang <strong>Segera</strong> sedang disusun.</p>
+  </div>
+  <div class="wrap">
+    <nav class="tabs" aria-label="Pilih jenjang">
+      <a href="/kurikulum/" aria-current="page">Semua</a>
+      {grup.map((g) => <a href={`/kurikulum/${g.j.toLowerCase()}/`}>{g.j} · {g.tingkat}</a>)}
+    </nav>
+    {grup.map((g) => (
+      <section class="section" id={g.j.toLowerCase()} aria-labelledby={`h-${g.j}`} style="padding-top:1.5rem">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">{g.tingkat}</p>
+            <h2 id={`h-${g.j}`}>{g.nama}</h2>
+            <p class="muted" style="margin:.4rem 0 0">{g.ringkas}</p>
+          </div>
+          <div style="min-width:12rem">
+            <div class="muted" style="font-size:.85rem;display:flex;justify-content:space-between;gap:1rem;margin-bottom:.35rem">
+              <span>{g.list.filter(tersedia).length}/{g.list.length} tersedia</span><span data-progress-label></span>
+            </div>
+            <div class="progress" role="progressbar" aria-label={`Progres baca ${g.j}`} aria-valuemin="0" data-progress={g.list.map((b) => b.id).join(',')}><i></i></div>
+          </div>
+        </div>
+        <PathList list={g.list} />
+      </section>
+    ))}
+  </div>
+</Base>

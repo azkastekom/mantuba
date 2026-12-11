@@ -1,0 +1,29 @@
+---
+import Cover from './Cover.astro';
+import { type Buku, tersedia, urlBuku, KATEGORI_LABEL } from '../lib/buku';
+interface Props { list: Buku[] }
+const { list } = Astro.props;
+---
+<ol class="path">
+  {list.map((b, i) => {
+    const ada = tersedia(b);
+    return (
+      <li>
+        <a class="path-item" href={urlBuku(b)} data-book={b.id}>
+          <span class="path-num" aria-hidden="true">{i + 1}</span>
+          <Cover buku={b} />
+          <div>
+            <h3>{b.data.judul}</h3>
+            <p>
+              {[b.data.penulis, b.data.kategori ? KATEGORI_LABEL[b.data.kategori] : '', ada && b.data.estimasi_baca ? `${b.data.estimasi_baca} menit` : '']
+                .filter(Boolean).join(' · ')}
+            </p>
+          </div>
+          <div class="path-side">
+            {ada ? <span class="chip chip-ok">Tersedia</span> : <span class="chip">Segera</span>}
+          </div>
+        </a>
+      </li>
+    );
+  })}
+</ol>

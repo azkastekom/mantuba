@@ -1,0 +1,34 @@
+---
+import Cover from './Cover.astro';
+import { type Buku, tersedia, urlBuku, KATEGORI_LABEL } from '../lib/buku';
+interface Props { buku: Buku; showLevel?: boolean }
+const { buku, showLevel = true } = Astro.props;
+const d = buku.data;
+const ada = tersedia(buku);
+---
+<a
+  href={urlBuku(buku)}
+  class:list={['book-card', { 'is-soon': !ada }]}
+  data-book={buku.id}
+  data-judul={d.judul.toLowerCase()}
+  data-penulis={d.penulis.toLowerCase()}
+  data-jenjang={d.jenjang}
+  data-kategori={d.kategori}
+  data-topik={d.topik.join('|')}
+  data-status={ada ? 'tersedia' : 'segera'}
+>
+  <div class="cover-wrap">
+    <span class="badge-read">✓ Dibaca</span>
+    <Cover buku={buku} />
+  </div>
+  <div>
+    <h3>{d.judul}</h3>
+    {d.penulis && <p class="by">{d.penulis}</p>}
+  </div>
+  <div class="chips">
+    {!ada && <span class="chip">Segera</span>}
+    {showLevel && <span class="chip">{d.jenjang}</span>}
+    {d.kategori && <span class:list={['chip', { 'chip-solid': d.kategori === 'wajib' }]}>{KATEGORI_LABEL[d.kategori]}</span>}
+    {ada && d.estimasi_baca > 0 && <span class="chip">{d.estimasi_baca} mnt</span>}
+  </div>
+</a>

@@ -1,0 +1,43 @@
+---
+import Base from '../layouts/Base.astro';
+import { JENJANG, type Jenjang } from '../lib/buku';
+---
+<Base title="Mulai dari Sini" description="Cara memakai Mantuba dan urutan baca yang disarankan, dari AB1 sampai AB3.">
+  <div class="wrap-read page-head">
+    <p class="eyebrow">Mulai dari Sini</p>
+    <h1>Cara memakai Mantuba</h1>
+    <p class="lead">Mantuba bisa dibaca langsung di ponsel, gratis, dan tanpa mendaftar. Ikuti empat langkah ini.</p>
+  </div>
+  <div class="wrap-read">
+    <p class="draft-note">Draf teks dari tim web — menunggu persetujuan pengelola.</p>
+    <ol class="steps">
+      <li><div><h3>Tentukan jenjangmu</h3><p>Kader Anggota Biasa 1 mulai dari AB1, lalu berlanjut ke AB2 dan AB3. Pembaca umum juga disarankan mulai dari AB1.</p></div></li>
+      <li><div><h3>Baca berurutan</h3><p>Setiap jenjang punya urutan buku. Buku bertanda <strong>Tersedia</strong> sudah bisa dibaca ringkasannya; yang <strong>Segera</strong> sedang disusun tim.</p></div></li>
+      <li><div><h3>Renungkan dan diskusikan</h3><p>Setiap ringkasan memuat poin penting, relevansi bagi aktivis, dan pertanyaan refleksi yang bisa dibawa ke halaqah atau diskusi komisariat.</p></div></li>
+      <li><div><h3>Lanjutkan ke buku aslinya</h3><p>Ringkasan adalah pintu masuk, bukan pengganti. Setelah paham gambaran besarnya, baca buku aslinya untuk mendalami pemikiran penulis.</p></div></li>
+    </ol>
+
+    <section class="section" aria-labelledby="h-urutan">
+      <h2 id="h-urutan">Urutan baca</h2>
+      <div class="levels" style="grid-template-columns:1fr">
+        {(Object.keys(JENJANG) as Jenjang[]).map((j, i) => (
+          <a class:list={['level-card', { 'is-featured': i === 0 }]} href={`/kurikulum/${j.toLowerCase()}/`}>
+            <span class="lv">{j}</span>
+            <h3>{JENJANG[j].tingkat}</h3>
+            <p>{JENJANG[j].ringkas}</p>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section aria-labelledby="h-tips" style="padding-bottom:2rem">
+      <h2 id="h-tips">Tips kecil</h2>
+      <ul class="feature-list">
+        <li><span aria-hidden="true">✓</span><div><b>Tandai yang sudah dibaca</b><span>Tekan "Tandai sudah dibaca" di halaman buku. Progres tersimpan di perangkat ini saja, tanpa akun.</span></div></li>
+        <li><span aria-hidden="true">☾</span><div><b>Mode gelap</b><span>Tekan ikon bulan di kanan atas untuk membaca malam hari.</span></div></li>
+        <li><span aria-hidden="true">⚑</span><div><b>Temukan kesalahan?</b><span>Tekan "Laporkan kesalahan" di halaman buku. Tim akan memeriksa dan memperbaikinya.</span></div></li>
+      </ul>
+      <div class="btn-row" style="margin-top:2rem"><a class="btn btn-primary" href="/kurikulum/ab1/">Mulai dari AB1 →</a></div>
+    </section>
+  </div>
+</Base>

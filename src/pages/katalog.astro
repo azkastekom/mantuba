@@ -1,0 +1,105 @@
+---
+import Base from '../layouts/Base.astro';
+import BookCard from '../components/BookCard.astro';
+import Icon from '../components/Icon.astro';
+import { semuaBuku, semuaTopik } from '../lib/buku';
+const semua = await semuaBuku();
+const topik = semuaTopik(semua);
+const adaBelumDitetapkan = semua.some((b) => !b.data.kategori);
+---
+<Base title="Katalog Buku" description="Cari dan saring seluruh buku Mantuba berdasarkan jenjang, wajib/tambahan, dan topik.">
+  <div class="wrap page-head">
+    <p class="eyebrow">Katalog Buku</p>
+    <h1>Daftar baca Mantuba</h1>
+    <p class="lead">Buku wajib adalah fondasi yang harus dituntaskan; buku tambahan memperluas cakrawala.</p>
+  </div>
+  <div class="wrap">
+    <form class="toolbar" role="search" id="filter-form" onsubmit="return false">
+      <div class="search">
+        <Icon name="search" />
+        <label class="visually-hidden" for="q">Cari judul atau penulis</label>
+        <input id="q" name="q" type="search" placeholder="Cari judul atau penulis…" autocomplete="off" enterkeyhint="search" />
+      </div>
+      <div class="filters">
+        <label class="visually-hidden" for="f-jenjang">Jenjang</label>
+        <select id="f-jenjang" name="jenjang">
+          <option value="">Semua jenjang</option>
+          <option value="AB1">AB1 · Dasar</option>
+          <option value="AB2">AB2 · Menengah</option>
+          <option value="AB3">AB3 · Lanjut</option>
+        </select>
+        <label class="visually-hidden" for="f-kategori">Wajib atau tambahan</label>
+        <select id="f-kategori" name="kategori">
+          <option value="">Wajib & tambahan</option>
+          <option value="wajib">Wajib</option>
+          <option value="tambahan">Tambahan</option>
+          {adaBelumDitetapkan && <option value="-">Belum ditetapkan</option>}
+        </select>
+        <label class="visually-hidden" for="f-topik">Topik</label>
+        <select id="f-topik" name="topik">
+          <option value="">Semua topik</option>
+          {topik.map((t) => <option value={t}>{t}</option>)}
+        </select>
+        <label><input type="checkbox" id="f-tersedia" name="tersedia" /> Hanya yang tersedia</label>
+      </div>
+    </form>
+    <p class="result-count" id="count" aria-live="polite">{semua.length} buku</p>
+    <div class="book-grid dense" id="grid">
+      {semua.map((b) => <BookCard buku={b} />)}
+    </div>
+    <div class="empty" id="empty" hidden>
+      <p><strong>Tidak ada buku yang cocok.</strong></p>
+      <button type="button" class="btn btn-sm" id="reset">Hapus filter</button>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('filter-form') as HTMLFormElement;
+    const q = document.getElementById('q') as HTMLInputElement;
+    const fj = document.getElementById('f-jenjang') as HTMLSelectElement;
+    const fk = document.getElementById('f-kategori') as HTMLSelectElement;
+    const ft = document.getElementById('f-topik') as HTMLSelectElement;
+    const fa = document.getElementById('f-tersedia') as HTMLInputElement;
+    const cards = [...document.querySelectorAll<HTMLElement>('#grid [data-book]')];
+    const count = document.getElementById('count')!;
+    const empty = document.getElementById('empty')!;
+    const norm = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '');
+
+    // Pulihkan filter dari URL (?q=&jenjang=&kategori=&topik=&tersedia=1) agar bisa dibagikan.
+    const params = new URLSearchParams(location.search);
+    q.value = params.get('q') ?? '';
+    fj.value = (params.get('jenjang') ?? '').toUpperCase();
+    fk.value = params.get('kategori') ?? '';
+    ft.value = params.get('topik') ?? '';
+    fa.checked = params.get('tersedia') === '1';
+
+    function apply() {
+      const kata = norm(q.value.trim()).split(/\s+/).filter(Boolean);
+      let n = 0;
+      for (const c of cards) {
+        const teks = norm(`${c.dataset.judul} ${c.dataset.penulis}`);
+        const ok =
+          kata.every((k) => teks.includes(k)) &&
+          (!fj.value || c.dataset.jenjang === fj.value) &&
+          (!fk.value || (fk.value === '-' ? !c.dataset.kategori : c.dataset.kategori === fk.value)) &&
+          (!ft.value || (c.dataset.topik || '').split('|').includes(ft.value)) &&
+          (!fa.checked || c.dataset.status === 'tersedia');
+        c.hidden = !ok;
+        if (ok) n++;
+      }
+      count.textContent = `${n} buku`;
+      empty.hidden = n > 0;
+      const p = new URLSearchParams();
+      if (q.value.trim()) p.set('q', q.value.trim());
+      if (fj.value) p.set('jenjang', fj.value);
+      if (fk.value) p.set('kategori', fk.value);
+      if (ft.value) p.set('topik', ft.value);
+      if (fa.checked) p.set('tersedia', '1');
+      history.replaceState(null, '', p.size ? `?${p}` : location.pathname);
+    }
+    form.addEventListener('input', apply);
+    form.addEventListener('change', apply);
+    document.getElementById('reset')!.addEventListener('click', () => { form.reset(); apply(); q.focus(); });
+    apply();
+  </script>
+</Base>

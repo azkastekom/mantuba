@@ -1,0 +1,37 @@
+---
+import Base from '../../layouts/Base.astro';
+import PathList from '../../components/PathList.astro';
+import { bukuPerJenjang, tersedia, JENJANG, type Jenjang } from '../../lib/buku';
+
+export function getStaticPaths() {
+  return (Object.keys(JENJANG) as Jenjang[]).map((j) => ({ params: { jenjang: j.toLowerCase() }, props: { j } }));
+}
+const { j } = Astro.props as { j: Jenjang };
+const info = JENJANG[j];
+const list = await bukuPerJenjang(j);
+const siap = list.filter(tersedia).length;
+---
+<Base title={`${info.nama} (${info.tingkat})`} description={`${info.nama}: ${info.ringkas} Urutan buku dan status ringkasan.`}>
+  <div class="wrap page-head">
+    <nav class="crumbs" aria-label="Jejak"><a href="/kurikulum/">Kurikulum</a><span aria-hidden="true">/</span><span>{j}</span></nav>
+    <p class="eyebrow">{info.tingkat}</p>
+    <h1>{info.nama}</h1>
+    <p class="lead">{info.ringkas}</p>
+    <div style="max-width:28rem;margin-top:1.25rem">
+      <div class="muted" style="font-size:.88rem;display:flex;justify-content:space-between;margin-bottom:.35rem">
+        <span>{list.length} buku · {siap} tersedia</span><span data-progress-label></span>
+      </div>
+      <div class="progress" role="progressbar" aria-label={`Progres baca ${j}`} aria-valuemin="0" data-progress={list.map((b) => b.id).join(',')}><i></i></div>
+    </div>
+  </div>
+  <div class="wrap">
+    <nav class="tabs" aria-label="Pilih jenjang">
+      <a href="/kurikulum/">Semua</a>
+      {(Object.keys(JENJANG) as Jenjang[]).map((x) => (
+        <a href={`/kurikulum/${x.toLowerCase()}/`} aria-current={x === j ? 'page' : undefined}>{x} · {JENJANG[x].tingkat}</a>
+      ))}
+    </nav>
+    {list.length ? <PathList list={list} /> : <div class="empty">Daftar buku {j} menyusul setelah disahkan.</div>}
+    <p class="muted" style="font-size:.88rem;margin-top:1.5rem">Penanda "dibaca" tersimpan di perangkat ini saja.</p>
+  </div>
+</Base>
