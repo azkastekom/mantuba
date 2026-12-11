@@ -1,0 +1,18 @@
+---
+import type { Buku } from '../lib/buku';
+import { variasiSampul } from '../lib/buku';
+interface Props { buku: Buku; eager?: boolean }
+const { buku, eager = false } = Astro.props;
+const d = buku.data;
+const v = variasiSampul(d.judul);
+const pakaiSampulAsli = d.izin_sampul && d.sampul;
+---
+{pakaiSampulAsli ? (
+  <img class="cover-img" src={d.sampul} alt={`Sampul buku ${d.judul}`} width="400" height="600" loading={eager ? 'eager' : 'lazy'} decoding="async" />
+) : (
+  <div class="cover" data-v={v} role="img" aria-label={`Sampul tipografi: ${d.judul}`}>
+    <div class="c-top"><span>Mantuba</span><span>{d.jenjang}</span></div>
+    <div class="c-title">{d.judul}</div>
+    <div class="c-author">{d.penulis || ' '}</div>
+  </div>
+)}

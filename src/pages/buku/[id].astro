@@ -1,0 +1,192 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Cover from '../../components/Cover.astro';
+import Icon from '../../components/Icon.astro';
+import {
+  semuaBuku, tersedia, urlBuku, tautanLapor, formatTanggal,
+  JENJANG, KATEGORI_LABEL, KESULITAN_LABEL, type Buku,
+} from '../../lib/buku';
+
+export async function getStaticPaths() {
+  const semua = await semuaBuku();
+  return semua.map((buku) => {
+    const sejenjang = semua.filter((b) => b.data.jenjang === buku.data.jenjang);
+    const i = sejenjang.findIndex((b) => b.id === buku.id);
+    return {
+      params: { id: buku.id },
+      props: { buku, sebelum: sejenjang[i - 1] ?? null, sesudah: sejenjang[i + 1] ?? null, nomor: i + 1, total: sejenjang.length },
+    };
+  });
+}
+interface Props { buku: Buku; sebelum: Buku | null; sesudah: Buku | null; nomor: number; total: number }
+const { buku, sebelum, sesudah, nomor, total } = Astro.props;
+const d = buku.data;
+const ada = tersedia(buku);
+const { Content } = await render(buku);
+const urlPenuh = new URL(urlBuku(buku), Astro.site).toString();
+const lapor = tautanLapor(d.judul, urlPenuh);
+const info = JENJANG[d.jenjang];
+const fakta = [
+  ['Penerjemah', d.penerjemah],
+  ['Penerbit', d.penerbit],
+  ['Tahun', d.tahun],
+  ['Jenjang', `${d.jenjang} · ${info.tingkat}`],
+  ['Sifat', d.kategori ? KATEGORI_LABEL[d.kategori] : ''],
+  ['Kesulitan', KESULITAN_LABEL[d.kesulitan]],
+  ['Estimasi baca', ada && d.estimasi_baca ? `${d.estimasi_baca} menit` : ''],
+  ['Urutan', `${nomor} dari ${total} di ${d.jenjang}`],
+].filter(([, v]) => v);
+const deskripsi = ada
+  ? `Ringkasan ${d.judul}${d.penulis ? ` karya ${d.penulis}` : ''}: poin penting, relevansi, dan pertanyaan refleksi. Mantuba ${d.jenjang}.`
+  : `${d.judul}${d.penulis ? ` karya ${d.penulis}` : ''} — ringkasan segera hadir di Mantuba ${d.jenjang}.`;
+---
+<Base title={d.judul} description={deskripsi} ogType="article">
+  {ada && <div class="reading-bar" id="bar" aria-hidden="true"></div>}
+  <div class="wrap">
+    <article data-book={buku.id}>
+      <div class="book-hero">
+        <div class="cover-col"><Cover buku={buku} eager /></div>
+        <div>
+          <nav class="crumbs" aria-label="Jejak">
+            <a href="/kurikulum/">Kurikulum</a><span aria-hidden="true">/</span>
+            <a href={`/kurikulum/${d.jenjang.toLowerCase()}/`}>{d.jenjang}</a><span aria-hidden="true">/</span>
+            <span>{nomor}</span>
+          </nav>
+          <h1 class="book-title">{d.judul}</h1>
+          {d.penulis && <p class="book-author">{d.penulis}</p>}
+          <div class="chips">
+            {ada ? <span class="chip chip-ok">Ringkasan tersedia</span> : <span class="chip">Segera</span>}
+            {d.kategori && <span class:list={['chip', { 'chip-solid': d.kategori === 'wajib' }]}>{KATEGORI_LABEL[d.kategori]}</span>}
+            {d.topik.map((t) => <a class="chip" href={`/katalog/?topik=${encodeURIComponent(t)}`}>{t}</a>)}
+          </div>
+          {fakta.length > 0 && (
+            <dl class="facts">
+              {fakta.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+            </dl>
+          )}
+          <div class="btn-row no-print">
+            {ada && (
+              <button type="button" class="btn read-toggle" aria-pressed="false" data-id={buku.id}>
+                <Icon name="check" /> <span>Tandai sudah dibaca</span>
+              </button>
+            )}
+            {lapor && <a class="btn" href={lapor} target="_blank" rel="noopener"><Icon name="flag" /> Laporkan kesalahan</a>}
+          </div>
+        </div>
+      </div>
+
+      <div class="wrap-read" style="margin-inline:auto;padding-bottom:2rem">
+        {ada ? (
+          <>
+            <div class="prose" id="ringkasan"><Content /></div>
+
+            {d.poin_penting.length > 0 && (
+              <section class="block" aria-labelledby="h-poin">
+                <h2 id="h-poin"><Icon name="bulb" /> Poin penting</h2>
+                <ul>{d.poin_penting.map((p) => <li>{p}</li>)}</ul>
+              </section>
+            )}
+            {d.relevansi && (
+              <section class="block" aria-labelledby="h-rel">
+                <h2 id="h-rel"><Icon name="layers" /> Relevansi bagi aktivis</h2>
+                <p>{d.relevansi}</p>
+              </section>
+            )}
+            {d.pertanyaan_refleksi.length > 0 && (
+              <section class="block" aria-labelledby="h-ref">
+                <h2 id="h-ref"><Icon name="question" /> Pertanyaan refleksi & diskusi halaqah</h2>
+                <ol>{d.pertanyaan_refleksi.map((p) => <li>{p}</li>)}</ol>
+              </section>
+            )}
+            {d.catatan_kritis && (
+              <section class="block" aria-labelledby="h-krit">
+                <h2 id="h-krit">Catatan kritis</h2>
+                <p>{d.catatan_kritis}</p>
+              </section>
+            )}
+          </>
+        ) : (
+          <div class="soon-box">
+            <p class="big">Ringkasan segera hadir</p>
+            <p class="muted">Ringkasan buku ini sedang disusun dan diperiksa oleh tim Mantuba dari buku aslinya.
+              Sambil menunggu, kamu bisa membaca langsung buku aslinya.</p>
+            <a class="btn btn-sm" href={`/kurikulum/${d.jenjang.toLowerCase()}/`}>Lihat buku lain di {d.jenjang}</a>
+          </div>
+        )}
+
+        <section class="block block-invert" aria-labelledby="h-asli">
+          <h2 id="h-asli"><Icon name="book" /> Baca buku aslinya</h2>
+          <p>Ringkasan ini pintu masuk, bukan pengganti. Dapatkan buku aslinya di toko buku, perpustakaan kampus, atau pinjam dari sesama kader.</p>
+          {d.tautan_buku_asli && <a class="btn btn-primary btn-sm" href={d.tautan_buku_asli} target="_blank" rel="noopener">Cari buku aslinya</a>}
+        </section>
+
+        {ada && (
+          <div class="credit">
+            <span>
+              {d.penyusun && <>Disusun oleh <strong>{d.penyusun}</strong></>}
+              {d.editor && <> · Disunting oleh <strong>{d.editor}</strong></>}
+              {d.tanggal_terbit && <> · {formatTanggal(d.tanggal_terbit)}</>}
+            </span>
+            {lapor && <a href={lapor} target="_blank" rel="noopener" class="no-print">Ada yang keliru? Laporkan</a>}
+          </div>
+        )}
+
+        <nav class="btn-row no-print" aria-label="Buku lain di jenjang ini" style="justify-content:space-between;margin-top:2.5rem">
+          {sebelum ? <a class="btn btn-sm" href={urlBuku(sebelum)}>← {sebelum.data.judul}</a> : <span></span>}
+          {sesudah && <a class="btn btn-sm" href={urlBuku(sesudah)}>{sesudah.data.judul} →</a>}
+        </nav>
+      </div>
+    </article>
+  </div>
+
+  <script
+    is:inline
+    type="application/ld+json"
+    set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'Book',
+      name: d.judul,
+      ...(d.penulis ? { author: { '@type': 'Person', name: d.penulis } } : {}),
+      ...(d.penerbit ? { publisher: { '@type': 'Organization', name: d.penerbit } } : {}),
+      inLanguage: 'id',
+      url: urlPenuh,
+    })}
+  />
+
+  <script>
+    import { sudahDibaca, setDibaca, setTerakhir, tandaiDibaca } from '../../scripts/progress';
+    const art = document.querySelector<HTMLElement>('article[data-book]');
+    const btn = document.querySelector<HTMLButtonElement>('.read-toggle');
+    if (art && btn) {
+      const id = art.dataset.book!;
+      const sync = () => {
+        const v = sudahDibaca(id);
+        btn.setAttribute('aria-pressed', String(v));
+        btn.querySelector('span')!.textContent = v ? 'Sudah dibaca' : 'Tandai sudah dibaca';
+        tandaiDibaca();
+      };
+      btn.addEventListener('click', () => { setDibaca(id, !sudahDibaca(id)); sync(); });
+      sync();
+      setTerakhir({
+        id,
+        judul: document.querySelector('.book-title')?.textContent ?? '',
+        penulis: document.querySelector('.book-author')?.textContent ?? '',
+        jenjang: document.querySelector('.crumbs a:nth-of-type(2)')?.textContent ?? '',
+        url: location.pathname,
+        waktu: Date.now(),
+      });
+      const bar = document.getElementById('bar');
+      const teks = document.getElementById('ringkasan');
+      if (bar && teks) {
+        const upd = () => {
+          const r = teks.getBoundingClientRect();
+          const p = Math.min(1, Math.max(0, (innerHeight - r.top) / (r.height + innerHeight * 0.3)));
+          bar.style.width = `${p * 100}%`;
+        };
+        addEventListener('scroll', upd, { passive: true });
+        upd();
+      }
+    }
+  </script>
+</Base>

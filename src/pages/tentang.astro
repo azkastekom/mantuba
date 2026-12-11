@@ -1,0 +1,54 @@
+---
+import Base from '../layouts/Base.astro';
+import site from '../data/site.json';
+import { tautanLapor } from '../lib/buku';
+const lapor = tautanLapor();
+---
+<Base title="Tentang" description="Tentang Mantuba.com: misi, kebijakan hak cipta dan jalur keberatan, privasi, dan kontak.">
+  <div class="wrap-read page-head">
+    <p class="eyebrow">Tentang</p>
+    <h1>Mengenal Mantuba</h1>
+    <p class="lead">{site.tagline}.</p>
+  </div>
+  <div class="wrap-read prose" style="padding-bottom:3rem">
+    <nav class="toc" aria-label="Isi halaman" style="font-family:var(--sans)">
+      <a class="chip" href="#misi">Misi</a><a class="chip" href="#hak-cipta">Hak cipta & keberatan</a>
+      <a class="chip" href="#privasi">Privasi</a><a class="chip" href="#kontak">Kontak</a>
+    </nav>
+
+    <h2 id="misi">Misi</h2>
+    <p>Mantuba.com merupakan platform literasi digital yang menghadirkan ringkasan buku-buku dalam Manhaj Tugas Baca KAMMI. Platform ini hadir untuk mempermudah kader dalam mengakses pengetahuan di tengah berbagai keterbatasan, mulai dari mahalnya harga buku, biaya pengiriman, hingga sulitnya memperoleh buku fisik di sejumlah daerah.</p>
+    <p>Melalui ringkasan yang disusun secara sistematis dan mudah dipahami, Mantuba.com berupaya membantu kader mengenali gagasan, memahami pokok pemikiran, serta mendapatkan gambaran umum dari setiap buku.</p>
+    <p>Kami percaya bahwa ringkasan bukanlah pengganti buku asli, melainkan pintu masuk untuk mengenal dan mendalami pemikiran lebih jauh. Sebab, keterbatasan akses tidak seharusnya menjadi penghalang bagi kader untuk terus belajar, membaca, dan bertumbuh secara intelektual.</p>
+    <p>Mantuba.com adalah platform pusat literasi, referensi bacaan, dan kurikulum pengembangan kapasitas diri yang dirancang khusus bagi para aktivis dakwah: panduan terstruktur untuk membangun landasan pemikiran, memperluas wawasan keislaman, serta mengasah keterampilan pergerakan melalui kurasi buku-buku terbaik dan modul pembelajaran berjenjang.</p>
+    <p>Mantuba adalah inisiatif resmi struktur KAMMI. Daftar buku disahkan oleh Salman Al Farisi. Mantuba gratis untuk kader dan masyarakat umum.</p>
+
+    <h2 id="hak-cipta">Hak cipta & jalur keberatan</h2>
+    <p class="draft-note" style="font-family:var(--sans)">Draf kebijakan — perlu ditinjau pengelola (dan sebaiknya ahli HKI) sebelum rilis.</p>
+    <ul>
+      <li>Setiap ringkasan ditulis ulang dengan bahasa penyusun sendiri dari buku aslinya, diperiksa editor, dan mencantumkan identitas lengkap buku sumber. Kutipan dibuat singkat dan bersumber.</li>
+      <li>Mantuba <strong>tidak</strong> mengunggah atau membagikan berkas buku (PDF atau bentuk lain). Setiap halaman mengajak pembaca membeli atau meminjam buku aslinya.</li>
+      <li>Sampul asli hanya dipakai bila diizinkan pemegang hak; selain itu kami memakai sampul tipografi buatan sendiri.</li>
+      <li>Penulis, penerjemah, atau penerbit yang keberatan atas suatu ringkasan dapat menghubungi kami lewat kontak di bawah. Kami akan menanggapi dan, bila perlu, menurunkan konten tersebut secepatnya.</li>
+    </ul>
+
+    <h2 id="privasi">Privasi</h2>
+    <p class="draft-note" style="font-family:var(--sans)">Draf kebijakan — menunggu persetujuan pengelola.</p>
+    <ul>
+      <li>Mantuba versi ini <strong>tidak memerlukan akun</strong> dan tidak mengumpulkan nama, email, atau data keanggotaan pembaca.</li>
+      <li>Penanda "sudah dibaca", buku terakhir dibuka, dan pilihan mode terang/gelap disimpan hanya di peramban perangkatmu (localStorage). Data ini tidak dikirim ke server kami dan bisa dihapus dengan membersihkan data situs di peramban.</li>
+      <li>Saat kamu mengirim laporan lewat WhatsApp atau formulir, data yang kamu kirim hanya dipakai untuk menindaklanjuti laporan tersebut.</li>
+    </ul>
+
+    <h2 id="kontak">Kontak</h2>
+    {lapor || site.email_kontak || site.instagram ? (
+      <ul>
+        {lapor && <li><a href={lapor} target="_blank" rel="noopener">Laporkan kesalahan atau keberatan</a></li>}
+        {site.email_kontak && <li>Email: <a href={`mailto:${site.email_kontak}`}>{site.email_kontak}</a></li>}
+        {site.instagram && <li>Instagram: <a href={`https://instagram.com/${site.instagram.replace(/^@/, '')}`} target="_blank" rel="noopener">{site.instagram}</a></li>}
+      </ul>
+    ) : (
+      <p class="muted">Kontak pengelola akan diumumkan menjelang rilis.</p>
+    )}
+  </div>
+</Base>

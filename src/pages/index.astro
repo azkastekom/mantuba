@@ -1,0 +1,129 @@
+---
+import Base from '../layouts/Base.astro';
+import BookCard from '../components/BookCard.astro';
+import Cover from '../components/Cover.astro';
+import Icon from '../components/Icon.astro';
+import site from '../data/site.json';
+import { semuaBuku, tersedia, JENJANG, type Jenjang } from '../lib/buku';
+
+const semua = await semuaBuku();
+const siap = semua.filter(tersedia);
+const pilihan = semua.filter((b) => b.data.rekomendasi);
+// Rekomendasi: pilihan editor dulu, lalu ringkasan yang sudah terbit, lalu awal AB1.
+const rekomendasi = [...new Map([...pilihan, ...siap, ...semua.filter((b) => b.data.jenjang === 'AB1')].map((b) => [b.id, b])).values()].slice(0, 4);
+const tumpuk = (siap.length >= 3 ? siap : semua.filter((b) => b.data.jenjang === 'AB1')).slice(0, 3);
+const jenjang = (Object.keys(JENJANG) as Jenjang[]).map((j) => {
+  const list = semua.filter((b) => b.data.jenjang === j);
+  return { j, ...JENJANG[j], list, siap: list.filter(tersedia).length };
+});
+---
+<Base>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <img class="hero-logo logo-light" src="/images/logo-mantuba.png" alt="Mantuba" width="640" height="150" fetchpriority="high" />
+        <img class="hero-logo logo-dark" src="/images/logo-mantuba-putih.png" alt="Mantuba" width="640" height="150" />
+        <p class="eyebrow">Manhaj Tugas Baca KAMMI</p>
+        <h1>{site.tagline}</h1>
+        <p class="lead">
+          Ringkasan buku-buku Mantuba yang disusun sistematis dan mudah dipahami, untuk kader yang terkendala
+          harga buku, ongkos kirim, atau sulitnya mendapatkan buku fisik di daerah. Gratis, tanpa daftar.
+        </p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="/kurikulum/ab1/">Mulai dari AB1 <Icon name="arrow" class="i" /></a>
+          <a class="btn" href="/mulai/">Cara memakai</a>
+        </div>
+        <div class="stats" aria-label="Sekilas Mantuba">
+          <div><b>{semua.length}</b><span>judul di kurikulum</span></div>
+          <div><b>{siap.length}</b><span>ringkasan terbit</span></div>
+          <div><b>3</b><span>jenjang AB1–AB3</span></div>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="stack">{tumpuk.map((b) => <Cover buku={b} eager />)}</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="continue" id="lanjut" aria-labelledby="lanjut-h">
+    <div class="wrap" style="padding-bottom:2rem">
+      <h2 id="lanjut-h" class="eyebrow">Lanjutkan membaca</h2>
+      <a class="continue-card" href="#" id="lanjut-link">
+        <div class="cover" data-v="0"><div class="c-top"></div><div class="c-title" id="lanjut-judul"></div><div class="c-author"></div></div>
+        <div>
+          <strong id="lanjut-judul2"></strong>
+          <div class="muted" id="lanjut-meta" style="font-size:.88rem"></div>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Kurikulum Mantuba</p>
+          <h2>Pilih jenjangmu</h2>
+        </div>
+        <a class="link-arrow" href="/kurikulum/">Lihat semua jenjang →</a>
+      </div>
+      <div class="levels">
+        {jenjang.map((x, i) => (
+          <a class:list={['level-card', { 'is-featured': i === 0 }]} href={`/kurikulum/${x.j.toLowerCase()}/`}>
+            <span class="lv">{x.j}</span>
+            <h3>{x.tingkat}</h3>
+            <p>{x.ringkas}</p>
+            <div class="meta"><span>{x.list.length} buku · {x.siap} tersedia</span><span data-progress-label></span></div>
+            <div class="progress" role="progressbar" aria-label={`Progres baca ${x.j}`} aria-valuemin="0" data-progress={x.list.map((b) => b.id).join(',')}><i></i></div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Rekomendasi</p>
+          <h2>Mulai dari sini</h2>
+        </div>
+        <a class="link-arrow" href="/katalog/">Buka katalog →</a>
+      </div>
+      <div class="book-grid">
+        {rekomendasi.map((b) => <BookCard buku={b} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap split">
+      <div>
+        <p class="eyebrow">Mengapa Mantuba</p>
+        <p class="manifesto">
+          Ringkasan <em>bukan pengganti</em> buku asli, melainkan pintu masuk untuk mengenal dan mendalami
+          pemikiran lebih jauh. Keterbatasan akses tidak seharusnya menghalangi kader untuk terus belajar.
+        </p>
+      </div>
+      <ul class="feature-list">
+        <li><Icon name="layers" /><div><b>Berjenjang AB1–AB3</b><span>Urutan baca yang jelas, dari fondasi sampai kepemimpinan strategis.</span></div></li>
+        <li><Icon name="check" /><div><b>Disusun dan diperiksa manusia</b><span>Setiap ringkasan ditulis dari buku aslinya, diperiksa editor, dan mencantumkan nama penyusunnya.</span></div></li>
+        <li><Icon name="bulb" /><div><b>Poin penting & refleksi</b><span>Bahan diskusi halaqah dan relevansi dengan dakwah kampus hari ini.</span></div></li>
+        <li><Icon name="phone" /><div><b>Ringan di ponsel</b><span>Cepat di koneksi lambat, ada mode gelap, tanpa perlu daftar.</span></div></li>
+      </ul>
+    </div>
+  </section>
+
+  <script>
+    import { terakhir } from '../scripts/progress';
+    const t = terakhir();
+    const box = document.getElementById('lanjut');
+    if (t && box) {
+      (document.getElementById('lanjut-link') as HTMLAnchorElement).href = t.url;
+      document.getElementById('lanjut-judul')!.textContent = t.judul;
+      document.getElementById('lanjut-judul2')!.textContent = t.judul;
+      document.getElementById('lanjut-meta')!.textContent = [t.penulis, t.jenjang].filter(Boolean).join(' · ');
+      box.classList.add('is-on');
+    }
+  </script>
+</Base>
