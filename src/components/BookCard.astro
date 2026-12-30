@@ -1,10 +1,12 @@
 ---
 import Cover from './Cover.astro';
-import { type Buku, tersedia, urlBuku, KATEGORI_LABEL } from '../lib/buku';
+import Icon from './Icon.astro';
+import { type Buku, tersedia, urlBuku, variasiLatar, KATEGORI_LABEL } from '../lib/buku';
 interface Props { buku: Buku; showLevel?: boolean }
 const { buku, showLevel = true } = Astro.props;
 const d = buku.data;
 const ada = tersedia(buku);
+const kategori = [showLevel ? d.jenjang : '', d.kategori ? KATEGORI_LABEL[d.kategori] : '', d.topik[0] ?? ''].filter(Boolean).join(' · ');
 ---
 <a
   href={urlBuku(buku)}
@@ -17,18 +19,17 @@ const ada = tersedia(buku);
   data-topik={d.topik.join('|')}
   data-status={ada ? 'tersedia' : 'segera'}
 >
-  <div class="cover-wrap">
+  <div class="cover-tile" data-t={variasiLatar(d.judul)}>
     <span class="badge-read">✓ Dibaca</span>
-    <Cover buku={buku} />
+    <div class="cover-wrap"><Cover buku={buku} /></div>
   </div>
-  <div>
+  <div class="book-info">
     <h3>{d.judul}</h3>
     {d.penulis && <p class="by">{d.penulis}</p>}
-  </div>
-  <div class="chips">
-    {!ada && <span class="chip">Segera</span>}
-    {showLevel && <span class="chip">{d.jenjang}</span>}
-    {d.kategori && <span class:list={['chip', { 'chip-solid': d.kategori === 'wajib' }]}>{KATEGORI_LABEL[d.kategori]}</span>}
-    {ada && d.estimasi_baca > 0 && <span class="chip">{d.estimasi_baca} mnt</span>}
+    {kategori && <p class="cat">{kategori}</p>}
+    <p class="read-time">
+      <Icon name="clock" />
+      {ada ? (d.estimasi_baca > 0 ? `${d.estimasi_baca} menit baca` : 'Ringkasan tersedia') : 'Segera hadir'}
+    </p>
   </div>
 </a>

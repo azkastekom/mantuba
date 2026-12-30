@@ -1,18 +1,32 @@
 ---
+// Sampul ilustrasi buatan Mantuba (bukan sampul asli): warna tanah, motif garis sesuai topik, judul tebal.
+// Sampul asli hanya dipakai bila izin_sampul = true.
 import type { Buku } from '../lib/buku';
-import { variasiSampul } from '../lib/buku';
+import { variasiSampul, motifSampul } from '../lib/buku';
 interface Props { buku: Buku; eager?: boolean }
 const { buku, eager = false } = Astro.props;
 const d = buku.data;
 const v = variasiSampul(d.judul);
+const motif = motifSampul(d.topik, d.judul);
 const pakaiSampulAsli = d.izin_sampul && d.sampul;
+// Motif SVG: garis = var(--c-ink), isian aksen = var(--c-acc). viewBox 100×80.
+const SVG: Record<string, string> = {
+  buku: `<path d="M50 62 C38 55 24 54 12 57 V25 C24 22 38 23 50 30 Z" class="f"/><path d="M50 62 C62 55 76 54 88 57 V25 C76 22 62 23 50 30 Z"/><path d="M50 30 V62"/><path d="M50 18 V6 M36 20 30 9 M64 20 70 9 M24 26 15 19 M76 26 85 19"/><path d="M20 33 C29 31 37 32 44 36 M20 41 C29 39 37 40 44 44 M56 36 C63 32 71 31 80 33 M56 44 C63 40 71 39 80 41"/>`,
+  bulan: `<circle cx="50" cy="40" r="30" class="o"/><path d="M58 14 A26 26 0 1 0 58 66 A21 21 0 1 1 58 14 Z" class="f"/><path d="M70 28 l3 7 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1 Z" class="f"/><path d="M8 72 H92" />`,
+  kubah: `<path d="M28 74 V44 C28 28 40 18 50 12 C60 18 72 28 72 44 V74" class="f"/><path d="M50 12 V7"/><path d="M53 1 A3.5 3.5 0 1 0 53 8 A2.6 2.6 0 1 1 53 1 Z" class="f"/><path d="M40 74 V56 C40 50 44 46 50 46 C56 46 60 50 60 56 V74"/><path d="M11 74 V38 H19 V74 M11 38 L15 28 L19 38"/><path d="M81 74 V38 H89 V74 M81 38 L85 28 L89 38"/><path d="M11 50 H19 M81 50 H89"/><path d="M6 74 H94"/>`,
+  jaringan: `<circle cx="50" cy="40" r="6" class="f"/><path d="M50 40 L16 14 M50 40 L84 12 M50 40 L90 46 M50 40 L76 72 M50 40 L24 70 M50 40 L10 44 M50 40 L52 6"/><circle cx="16" cy="14" r="3" class="f"/><circle cx="84" cy="12" r="3" class="f"/><circle cx="90" cy="46" r="3" class="f"/><circle cx="76" cy="72" r="3" class="f"/><circle cx="24" cy="70" r="3" class="f"/><circle cx="10" cy="44" r="3" class="f"/><circle cx="52" cy="6" r="3" class="f"/>`,
+  pilar: `<path d="M14 26 L50 8 L86 26 Z" class="f"/><path d="M14 26 H86 M18 32 H82"/><path d="M24 34 V66 M36 34 V66 M50 34 V66 M64 34 V66 M76 34 V66"/><path d="M16 68 H84 M10 74 H90"/>`,
+  gunung: `<circle cx="70" cy="24" r="11" class="f"/><path d="M4 70 L34 28 L50 48 L62 36 L96 70 Z" class="o"/><path d="M26 39 L34 28 L42 38 L37 36 L33 40 L30 37 Z" class="f"/><path d="M4 76 C20 72 32 80 50 76 C68 72 80 80 96 76"/>`,
+  lentera: `<path d="M50 4 V12 M42 12 H58"/><path d="M40 12 C36 18 34 22 34 26 H66 C66 22 64 18 60 12"/><path d="M34 26 C30 40 30 54 36 66 H64 C70 54 70 40 66 26 Z" class="o"/><path d="M50 36 C44 44 44 52 50 58 C56 52 56 44 50 36 Z" class="f"/><path d="M36 66 H64 L60 74 H40 Z"/><path d="M14 40 H22 M78 40 H86 M18 22 L24 28 M82 22 L76 28 M18 58 L24 52 M82 58 L76 52"/>`,
+};
 ---
 {pakaiSampulAsli ? (
   <img class="cover-img" src={d.sampul} alt={`Sampul buku ${d.judul}`} width="400" height="600" loading={eager ? 'eager' : 'lazy'} decoding="async" />
 ) : (
-  <div class="cover" data-v={v} role="img" aria-label={`Sampul tipografi: ${d.judul}`}>
-    <div class="c-top"><span>Mantuba</span><span>{d.jenjang}</span></div>
+  <div class="cover" data-v={v} role="img" aria-label={`Sampul ilustrasi: ${d.judul}`}>
+    <div class="c-top">{d.penulis || 'Mantuba'}</div>
+    <div class="c-art" aria-hidden="true"><svg viewBox="0 0 100 80" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={SVG[motif]} /></div>
     <div class="c-title">{d.judul}</div>
-    <div class="c-author">{d.penulis || ' '}</div>
+    <div class="c-author">Mantuba · {d.jenjang}</div>
   </div>
 )}

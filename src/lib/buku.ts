@@ -60,6 +60,30 @@ export function variasiSampul(judul: string): number {
   return h % 6;
 }
 
+/** Warna latar kartu (pastel) yang kontras dengan warna sampulnya: 0 biru, 1 peach, 2 mint, 3 pasir. */
+const LATAR_UNTUK_SAMPUL: number[][] = [[0, 2], [1, 0], [2, 0], [1, 3], [3, 1], [1, 3]];
+export function variasiLatar(judul: string): number {
+  let h = 7;
+  for (const c of judul) h = (h * 17 + c.charCodeAt(0)) >>> 0;
+  const opsi = LATAR_UNTUK_SAMPUL[variasiSampul(judul)];
+  return opsi[h % opsi.length];
+}
+
+/** Motif ilustrasi sampul: dua pilihan per topik pertama (dipilih dari judul) agar tidak seragam. */
+const MOTIF_TOPIK: Record<string, string[]> = {
+  Aqidah: ['bulan', 'lentera'], Tsaqafah: ['buku', 'kubah'], 'Sirah/Sejarah': ['kubah', 'gunung'],
+  Pergerakan: ['jaringan', 'pilar', 'gunung'], Politik: ['pilar', 'jaringan'], Keindonesiaan: ['gunung', 'pilar'],
+  Manajemen: ['jaringan', 'buku'], 'Pengembangan Diri': ['lentera', 'gunung'],
+};
+const MOTIF = ['buku', 'bulan', 'kubah', 'jaringan', 'pilar', 'gunung', 'lentera'] as const;
+export type Motif = (typeof MOTIF)[number];
+export function motifSampul(topik: string[], judul: string): Motif {
+  let h = 3;
+  for (const c of judul) h = (h * 13 + c.charCodeAt(0)) >>> 0;
+  const opsi = topik.map((t) => MOTIF_TOPIK[t]).find(Boolean);
+  return (opsi ? opsi[h % opsi.length] : MOTIF[h % MOTIF.length]) as Motif;
+}
+
 export function tautanLapor(judul?: string, url?: string): string | null {
   const pesan = judul
     ? `Assalamu'alaikum, saya ingin melaporkan kesalahan pada ringkasan "${judul}"${url ? ` (${url})` : ''}:\n\n`

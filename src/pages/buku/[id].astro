@@ -5,7 +5,7 @@ import Cover from '../../components/Cover.astro';
 import Icon from '../../components/Icon.astro';
 import {
   semuaBuku, tersedia, urlBuku, tautanLapor, formatTanggal,
-  JENJANG, KATEGORI_LABEL, KESULITAN_LABEL, donasi, type Buku,
+  JENJANG, KATEGORI_LABEL, KESULITAN_LABEL, donasi, variasiLatar, type Buku,
 } from '../../lib/buku';
 
 export async function getStaticPaths() {
@@ -47,7 +47,7 @@ const deskripsi = ada
   <div class="wrap">
     <article data-book={buku.id}>
       <div class="book-hero">
-        <div class="cover-col"><Cover buku={buku} eager /></div>
+        <div class="cover-col"><div class="cover-tile cover-tile-hero" data-t={variasiLatar(d.judul)}><Cover buku={buku} eager /></div></div>
         <div>
           <nav class="crumbs" aria-label="Jejak">
             <a href="/kurikulum/">Kurikulum</a><span aria-hidden="true">/</span>
