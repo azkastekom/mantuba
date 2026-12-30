@@ -46,6 +46,6 @@ npm test           # build + cek tautan + tes server admin
 
 ## Deploy
 
-Lihat [docs/DEPLOY.md](docs/DEPLOY.md). Ringkasnya: server/VPS dengan Node 22, `npm ci && npm run build && npm start` di balik proxy HTTPS. Panduan migrasi antar-server juga ada di sana.
+Lihat [docs/DEPLOY.md](docs/DEPLOY.md). Ringkasnya: frontend publik di **Vercel**, server Node 22 menyimpan konten + menjalankan panel admin/API dan build; tiap simpan konten otomatis dikirim ke Vercel bila `VERCEL_TOKEN` diisi. Panduan migrasi antar-server juga ada di sana.
 
 Dokumen lain: [docs/DECISIONS.md](docs/DECISIONS.md).

@@ -30,5 +30,16 @@ export function loadConfig(env = process.env) {
     cookieSecure: env.COOKIE_SECURE ? env.COOKIE_SECURE === '1' : null,
     autoBuild: env.AUTO_BUILD !== '0',
     gitCommit: env.GIT_COMMIT !== '0',
+    // Alamat publik server backend (panel admin + API), mis. https://admin.mantuba.id — dipakai redirect /admin di Vercel.
+    adminUrl: (env.ADMIN_URL || '').replace(/\/+$/, ''),
+    // Frontend statis dikirim ke Vercel setelah tiap build bila token diisi.
+    vercel: env.VERCEL_TOKEN ? {
+      token: env.VERCEL_TOKEN,
+      orgId: env.VERCEL_ORG_ID || '',
+      projectId: env.VERCEL_ORG_ID ? env.VERCEL_PROJECT_ID || '' : '',
+      project: env.VERCEL_PROJECT || 'mantuba',
+      scope: env.VERCEL_SCOPE || '',
+      cliVersion: env.VERCEL_CLI_VERSION || '69.11.1',
+    } : null,
   };
 }

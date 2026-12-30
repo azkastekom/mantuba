@@ -120,7 +120,9 @@ function renderBuildPill() {
   const el = $('#build-pill'); if (!el) return;
   const b = state.build;
   if (!b) { el.innerHTML = ''; return; }
-  if (b.state === 'building' || b.antre) el.innerHTML = `<span class="pill jalan"><span class="dot"></span>Memperbarui situs…</span>`;
+  if (b.state === 'deploying') el.innerHTML = `<span class="pill jalan"><span class="dot"></span>Mengirim ke Vercel…</span>`;
+  else if (b.state === 'building' || b.antre) el.innerHTML = `<span class="pill jalan"><span class="dot"></span>Memperbarui situs…</span>`;
+  else if (b.terakhir?.vercel?.ok === false) el.innerHTML = `<a class="pill gagal" href="#/pengaturan?log=1"><span class="dot"></span>Kirim ke Vercel gagal</a>`;
   else if (b.terakhir?.ok === false) el.innerHTML = `<a class="pill gagal" href="#/pengaturan?log=1"><span class="dot"></span>Pembaruan gagal</a>`;
   else if (b.terakhir?.ok) el.innerHTML = `<span class="pill terbit" title="Diperbarui ${new Date(b.terakhir.at).toLocaleString('id-ID')}"><span class="dot"></span>Situs terbaru</span>`;
   else el.innerHTML = '';
@@ -129,7 +131,7 @@ async function pollBuild(fast = false) {
   clearTimeout(buildPoll);
   try { state.build = await api('/build'); } catch { return; }
   renderBuildPill();
-  const jalan = state.build.state === 'building' || state.build.antre;
+  const jalan = state.build.state !== 'idle' || state.build.antre;
   if (jalan || fast) buildPoll = setTimeout(() => pollBuild(false), jalan ? 1500 : 2000);
 }
 
@@ -598,8 +600,9 @@ async function viewPengaturan() {
     </div></section>
     <section class="card"><h2>Pembaruan situs</h2>
       <p class="hint">Situs dibangun ulang otomatis setiap kali konten disimpan. Terakhir: ${b.terakhir?.at ? `${new Date(b.terakhir.at).toLocaleString('id-ID')} — ${b.terakhir.ok ? 'berhasil' : 'GAGAL'} (${(b.terakhir.ms / 1000).toFixed(1)} dtk)` : 'belum ada sejak server dinyalakan'}.</p>
+      <p class="hint">${!b.vercel ? 'Vercel belum disambungkan (VERCEL_TOKEN kosong) — situs hanya diperbarui di server ini.' : b.terakhir?.vercel ? `Vercel: ${b.terakhir.vercel.ok ? 'terkirim' : 'GAGAL'} ${new Date(b.terakhir.vercel.at).toLocaleString('id-ID')}${b.terakhir.vercel.url ? ` — <a href="${esc(b.terakhir.vercel.url)}" target="_blank" rel="noopener">${esc(b.terakhir.vercel.url)}</a>` : ''}` : 'Vercel tersambung — dikirim otomatis setelah build berikutnya.'}</p>
       <div class="row"><button type="button" class="btn btn-sm" id="rebuild">Bangun ulang sekarang</button><button type="button" class="btn btn-sm" id="show-log">Lihat log</button></div>
-      <pre class="log" id="log" ${showLog || b.terakhir?.ok === false ? '' : 'hidden'}>${esc(b.terakhir?.output || 'Belum ada log.')}</pre>
+      <pre class="log" id="log" ${showLog || b.terakhir?.ok === false || b.terakhir?.vercel?.ok === false ? '' : 'hidden'}>${esc((b.terakhir?.output || 'Belum ada log.') + (b.terakhir?.vercel ? `\n\n— Vercel —\n${b.terakhir.vercel.output}` : ''))}</pre>
     </section>
     <div class="actionbar"><span class="note"></span><button class="btn btn-primary" type="submit">Simpan pengaturan</button></div>
   </form>`);
