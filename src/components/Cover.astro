@@ -9,6 +9,29 @@ const d = buku.data;
 const v = variasiSampul(d.judul);
 const motif = motifSampul(d.topik, d.judul);
 const pakaiSampulAsli = d.izin_sampul && d.sampul;
+
+// Seluruh sampul digambar sebagai satu SVG (200×300) agar tajam di semua ukuran; judul dipecah per baris di sini.
+function pecahBaris(teks: string, maks: number, batas: number): string[] {
+  const baris: string[] = [];
+  let kini = '';
+  for (const kata of teks.toUpperCase().split(/\s+/)) {
+    if (!kini) kini = kata;
+    else if ((kini + ' ' + kata).length <= maks) kini += ' ' + kata;
+    else { baris.push(kini); kini = kata; }
+  }
+  if (kini) baris.push(kini);
+  if (baris.length > batas) { baris.length = batas; baris[batas - 1] = baris[batas - 1].replace(/.{0,2}$/, '…'); }
+  return baris.map((b) => (b.length > maks + 2 ? b.slice(0, maks) + '…' : b));
+}
+let ukuran = 19;
+let judul = pecahBaris(d.judul, 14, 3);
+if (judul.length >= 3 || judul.some((b) => b.length > 14)) { ukuran = 15.5; judul = pecahBaris(d.judul, 18, 4); }
+const tinggiBaris = ukuran * 1.15;
+const yJudul = 268 - (judul.length - 1) * tinggiBaris;
+const penulis = (d.penulis || 'Mantuba').toUpperCase();
+const penulisPendek = penulis.length > 28 ? penulis.slice(0, 27) + '…' : penulis;
+// Nama panjang dipadatkan agar tetap muat di lebar sampul.
+const padatkan = penulisPendek.length > 16;
 // Motif SVG: garis = var(--c-ink), isian aksen = var(--c-acc). viewBox 100×80.
 const SVG: Record<string, string> = {
   buku: `<path d="M50 62 C38 55 24 54 12 57 V25 C24 22 38 23 50 30 Z" class="f"/><path d="M50 62 C62 55 76 54 88 57 V25 C76 22 62 23 50 30 Z"/><path d="M50 30 V62"/><path d="M50 18 V6 M36 20 30 9 M64 20 70 9 M24 26 15 19 M76 26 85 19"/><path d="M20 33 C29 31 37 32 44 36 M20 41 C29 39 37 40 44 44 M56 36 C63 32 71 31 80 33 M56 44 C63 40 71 39 80 41"/>`,
@@ -24,9 +47,13 @@ const SVG: Record<string, string> = {
   <img class="cover-img" src={d.sampul} alt={`Sampul buku ${d.judul}`} width="400" height="600" loading={eager ? 'eager' : 'lazy'} decoding="async" />
 ) : (
   <div class="cover" data-v={v} role="img" aria-label={`Sampul ilustrasi: ${d.judul}`}>
-    <div class="c-top">{d.penulis || 'Mantuba'}</div>
-    <div class="c-art" aria-hidden="true"><svg viewBox="0 0 100 80" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={SVG[motif]} /></div>
-    <div class="c-title">{d.judul}</div>
-    <div class="c-author">Mantuba · {d.jenjang}</div>
+    <svg viewBox="0 0 200 300" aria-hidden="true" focusable="false">
+      <text class="c-penulis" x="100" y="38" text-anchor="middle" textLength={padatkan ? 168 : undefined} lengthAdjust={padatkan ? 'spacingAndGlyphs' : undefined}>{penulisPendek}</text>
+      <g class="c-art" transform="translate(22 66) scale(1.56)" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={SVG[motif]} />
+      <text class="c-judul" text-anchor="middle" font-size={ukuran}>
+        {judul.map((b, i) => <tspan x="100" y={(yJudul + i * tinggiBaris).toFixed(1)}>{b}</tspan>)}
+      </text>
+      <text class="c-seri" x="100" y="288" text-anchor="middle">MANTUBA · {d.jenjang}</text>
+    </svg>
   </div>
 )}

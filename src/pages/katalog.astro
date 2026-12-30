@@ -44,6 +44,7 @@ const adaBelumDitetapkan = semua.some((b) => !b.data.kategori);
       </div>
     </form>
     <p class="result-count" id="count" aria-live="polite">{semua.length} buku</p>
+    <h2 class="visually-hidden">Daftar buku</h2>
     <div class="book-grid dense" id="grid">
       {semua.map((b) => <BookCard buku={b} />)}
     </div>
