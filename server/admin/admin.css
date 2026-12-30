@@ -1,7 +1,7 @@
 /* Panel admin Mantuba — palet sama dengan situs (hijau zamrud + amber). */
 :root {
   --bg: #f3f8f6; --panel: #fff; --sunk: #e9f3ef; --fg: #0f211c; --muted: #4a5f58; --faint: #5c6e67; --line: #d9e6e0;
-  --brand: #0f8a6c; --brand-strong: #0a6b54; --brand-soft: #dcf3ea; --accent: #f5a524; --accent-soft: #fff1d6; --accent-ink: #7a4300;
+  --brand: #0c7a60; --brand-strong: #0a6b54; --brand-soft: #dcf3ea; --accent: #f5a524; --accent-soft: #fff1d6; --accent-ink: #7a4300;
   --danger: #c2341f; --danger-soft: #fde8e4; --blue: #1f6fd1; --blue-soft: #e3eefc;
   --r: 12px; --sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, 'Noto Sans', sans-serif;
   color-scheme: light;
