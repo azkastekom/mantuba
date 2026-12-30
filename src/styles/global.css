@@ -569,6 +569,7 @@ p { margin: 0 0 1em; text-wrap: pretty; }
 .donate-pop-text p { margin: 0; font-size: 0.93rem; line-height: 1.45; }
 .donate-pop-text .muted { font-size: 0.84rem; margin-top: 0.2rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .donate-pop-actions { grid-column: 2; display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.4rem; }
+@media (max-width: 520px) { .donate-pop-actions { grid-column: 1 / -1; flex-wrap: nowrap; } .donate-pop-actions .btn { flex: 1; white-space: nowrap; padding-inline: 0.6rem; } }
 .donate-later { border-color: var(--line); }
 .donate-x { position: absolute; top: 0.4rem; right: 0.4rem; width: 2rem; height: 2rem; border: 0; border-radius: 999px; background: transparent; color: var(--fg-faint); font-size: 1.3rem; cursor: pointer; }
 .donate-x:hover { background: var(--bg-sunk); color: var(--fg); }

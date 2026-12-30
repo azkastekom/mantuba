@@ -80,7 +80,7 @@ const MENU = [
   { href: '#/donasi', label: 'Donasi', icon: '♥', admin: true },
   { href: '#/pengaturan', label: 'Pengaturan situs', icon: '⚙', admin: true },
   { href: '#/pengguna', label: 'Pengguna', icon: '☺', admin: true },
-  { href: '#/akun', label: 'Akun saya', icon: '⚿' },
+  { href: '#/akun', label: 'Akun saya', icon: '◐' },
 ];
 
 function shell(title, inner, actions = '') {

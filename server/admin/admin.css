@@ -35,18 +35,18 @@ p { margin: 0 0 .8em; }
 .topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: .75rem; padding: .7rem 1.5rem; background: rgb(243 248 246 / .9); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
 .topbar .title { font-weight: 750; margin-right: auto; }
 .content { padding: 1.5rem; max-width: 72rem; }
-.menu-btn { display: none; }
+.icon-btn.menu-btn { display: none; }
 @media (max-width: 860px) {
   .shell { grid-template-columns: 1fr; }
   .side { position: fixed; inset: 0 auto 0 0; width: 16rem; z-index: 50; transform: translateX(-100%); transition: transform .2s; }
   .side.open { transform: none; box-shadow: 0 0 0 100vmax rgb(0 0 0 / .35); }
-  .menu-btn { display: inline-grid; }
+  .icon-btn.menu-btn { display: inline-grid; }
   .content { padding: 1rem; }
   .topbar { padding: .6rem 1rem; }
 }
 
 /* Komponen */
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 2.4rem; padding: .45rem 1rem; border-radius: 999px; border: 1.5px solid var(--line); background: var(--panel); color: var(--fg); font: 600 .9rem/1.2 var(--sans); cursor: pointer; text-decoration: none; white-space: nowrap; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 2.4rem; padding: .45rem 1rem; border-radius: 999px; border: 1.5px solid var(--line); background: var(--panel); color: var(--fg); font: 600 .9rem/1.2 var(--sans); cursor: pointer; text-decoration: none; }
 .btn:hover { border-color: var(--brand); }
 .btn:disabled { opacity: .55; cursor: not-allowed; }
 .btn-primary { background: var(--brand); border-color: var(--brand); color: #fff; }
@@ -63,7 +63,7 @@ p { margin: 0 0 .8em; }
 .card > h2:first-child { display: flex; align-items: center; gap: .5rem; }
 .card .hint { font-size: .85rem; color: var(--muted); margin-top: -.25rem; }
 .grid { display: grid; gap: 1rem; }
-.g2 { grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+.g2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); }
 .g4 { grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
 .stat { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 1rem 1.1rem; border-top: 4px solid var(--c, var(--brand)); text-decoration: none; color: inherit; }
 .stat b { display: block; font-size: 1.9rem; line-height: 1.1; color: var(--c, var(--brand)); }
@@ -165,5 +165,6 @@ td a.judul:hover { color: var(--brand-strong); text-decoration: underline; }
 .empty { text-align: center; padding: 2rem; color: var(--muted); }
 .checklist { list-style: none; padding: 0; margin: 0; display: grid; gap: .5rem; }
 .checklist li { display: flex; gap: .6rem; align-items: center; font-size: .92rem; }
+.checklist a { text-decoration: none; } .checklist a:hover { text-decoration: underline; }
 .checklist .ok { color: var(--brand); font-weight: 800; } .checklist .no { color: var(--accent-ink); font-weight: 800; }
 pre.log { background: #0f211c; color: #cfe9df; padding: 1rem; border-radius: 10px; overflow: auto; max-height: 20rem; font-size: .78rem; white-space: pre-wrap; }
