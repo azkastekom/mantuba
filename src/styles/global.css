@@ -21,7 +21,7 @@
   --invert-fg: #f3fbf7;
   --focus: #0c7a60;
   --ok: #0c7a60;
-  --lv-ab1: #0f8a6c;
+  --lv-ab1: #0c7a60;
   --lv-ab2: #1f6fd1;
   --lv-ab3: #c2410c;
   --radius: 14px;
@@ -279,7 +279,7 @@ p { margin: 0 0 1em; text-wrap: pretty; }
 .path-item .cover { width: 3.25rem; padding: 0.3rem; }
 .path-item .cover .c-top, .path-item .cover .c-author { display: none; }
 .path-item .cover .c-title { font-size: 9px; -webkit-line-clamp: 4; }
-.path-item h3 { margin: 0 0 0.15rem; font-size: 1rem; }
+.path-item h3, .path-item .path-title { margin: 0 0 0.15rem; font-size: 1rem; }
 .path-item p { margin: 0; font-size: 0.83rem; color: var(--fg-muted); }
 .path-side { text-align: right; }
 @media (max-width: 520px) {
