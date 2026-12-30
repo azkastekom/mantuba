@@ -9,7 +9,7 @@ const { list } = Astro.props;
     const ada = tersedia(b);
     return (
       <li>
-        <a class="path-item" href={urlBuku(b)} data-book={b.id}>
+        <a class="path-item" href={urlBuku(b)} data-book={b.id} data-lv={b.data.jenjang}>
           <span class="path-num" aria-hidden="true">{i + 1}</span>
           <Cover buku={b} />
           <div>
